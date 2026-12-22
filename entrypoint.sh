@@ -226,8 +226,18 @@ calculate_memory_opts() {
   printf "%s" "$memory_opts"
 }
 
+warn_about_system_ca_certs() {
+  # The Eclipse Temurin base images imported the OS CA certificates into the Java trust store when USE_SYSTEM_CA_CERTS was set.
+  # The Corretto base image makes its Java trust store from the OS CA certificates at build time, and it has no such feature.
+  if [[ -n "${USE_SYSTEM_CA_CERTS:-}" ]]; then
+    echo "WARNING: USE_SYSTEM_CA_CERTS has no effect. The Java trust store already has the OS CA certificates of the image. To trust a private CA, add it to a copy of /opt/java/openjdk/lib/security/cacerts with keytool, mount the copy, and add -Djavax.net.ssl.trustStore=<path> -Djavax.net.ssl.trustStorePassword=changeit to JAVA_TOOL_OPTIONS." >&2
+  fi
+}
+
 main() {
   local default_jvm_opts="-XX:+ExitOnOutOfMemoryError -XX:+UnlockDiagnosticVMOptions"
+
+  warn_about_system_ca_certs
 
   if [[ "$SET_ACTIVE_PROFILE_GROUP" != "none" ]]; then
     default_jvm_opts+=" -Dspring.profiles.active=${SET_ACTIVE_PROFILE_GROUP}"
