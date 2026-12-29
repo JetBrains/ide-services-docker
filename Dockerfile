@@ -1,5 +1,5 @@
 ARG JAVA_VERSION=21
-FROM registry.jetbrains.team/p/toolbox-enterprise/public/base-corretto:${JAVA_VERSION}-alpine-3
+FROM registry.jetbrains.team/p/toolbox-enterprise/public/base-corretto:${JAVA_VERSION}-alpine-7
 
 ARG YK_ENABLED
 ENV YK_ENABLED=${YK_ENABLED}
